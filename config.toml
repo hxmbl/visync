@@ -376,12 +376,12 @@ strategy = "fedora_nested"
 # download.opensuse.org/distribution/leap/ holds version directories (15.6/, 16.1/, ...).
 # Legacy 42.x directories exist, so version_filter is required to select stable releases.
 base_url = "https://download.opensuse.org/distribution/leap/"
-version_regex = 'href="([0-9]+\.[0-9]+)/"'
+version_regex = 'href="(?:\./)?([0-9]+\.[0-9]+)/"'
 # Filter to 15.x and 16.x stable series, excluding legacy 42.x.
 version_filter = '1[5-9]\.[0-9]+'
 # Select the x86_64 offline installer (non-build variant for deterministic selection).
 variant_path = "offline"
-iso_regex = 'href="(Leap-[0-9]+\.[0-9]+-offline-installer-x86_64\.install\.iso)"'
+iso_regex = 'href="(?:\./)?(Leap-[0-9]+\.[0-9]+-offline-installer-x86_64\.install\.iso)"'
 checksum_url = "{base_url}{version}/offline/{iso_name}.sha512"
 checksum_format = "sha256sums"
 checksum_algo = "sha512"
