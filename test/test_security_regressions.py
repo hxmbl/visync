@@ -704,6 +704,7 @@ class TestStrategyDispatchTerminates(unittest.TestCase):
             "popos_api",
             "tails_api",
             "elementary_page",
+            "github_release",
         ):
             with self.subTest(strategy=strategy):
                 self.assertTrue(
@@ -2067,6 +2068,7 @@ class TestConfigNameConsistency(unittest.TestCase):
             "Zorin OS 18.1 Core 64bit",
             "Zorin-OS-18.1-Core-64-bit.iso",
         ),
+        "Omarchy": ("ARCH_202611", "omarchy-4.5.0-x86.iso"),
         "EndeavourOS": (
             "",
             "EndeavourOS_Titan-Nova-2026.08.15.iso",
@@ -2828,3 +2830,29 @@ class TestStrm501CachedHashBypass(unittest.TestCase):
             VerifyStatus.MISMATCH,
             "Corrupted file (same size) must be detected as MISMATCH, not VERIFIED",
         )
+
+
+class TestGithubReleaseStrategy(unittest.TestCase):
+    SETTINGS = {
+        "strategy": "github_release",
+        "base_url": "https://iso.example.org/",
+        "api_url": "https://api.github.com/repos/o/r/releases/latest",
+        "iso_template": "omarchy-{version}-x86.iso",
+    }
+
+    @patch("visync.download.ping_mirror", return_value=True)
+    @patch("visync.download.fetch_html")
+    def test_builds_name_from_tag(self, mock_fetch, _ping):
+        mock_fetch.return_value = json.dumps({"tag_name": "v4.5.0"})
+        name, url = dl.process_scraping_strategy("Omarchy", dict(self.SETTINGS))
+        self.assertEqual(name, "omarchy-4.5.0-x86.iso")
+        self.assertEqual(url, "https://iso.example.org/omarchy-4.5.0-x86.iso")
+
+    @patch("visync.download.ping_mirror", return_value=True)
+    @patch("visync.download.fetch_html")
+    def test_rejects_odd_tag(self, mock_fetch, _ping):
+        mock_fetch.return_value = json.dumps({"tag_name": "v4.6.0-rc1/../x"})
+        settings = dict(self.SETTINGS)
+        name, _url = dl.process_scraping_strategy("Omarchy", settings)
+        self.assertEqual(name, "")
+        self.assertIn("stable release tag", settings["resolve_error"])

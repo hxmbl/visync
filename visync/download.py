@@ -652,6 +652,33 @@ def process_scraping_strategy(name: str, settings: dict) -> tuple[str, str]:
             settings["resolved_checksum_source"] = "elementary installation guide"
         return filename, url
 
+    # Strategy G: GitHub releases API as a version pointer (e.g. Omarchy). The
+    # download host has no index page, so read the latest stable tag and build
+    # the ISO name from iso_template. /releases/latest skips prereleases.
+    if strategy == "github_release":
+        import json as _json
+
+        api_url = str(settings.get("api_url") or "")
+        template = str(settings.get("iso_template") or "")
+        if not base_url or not api_url or "{version}" not in template:
+            warn(f"{name} — github_release requires base_url, api_url, iso_template")
+            return fail("config incomplete: needs base_url + api_url + iso_template")
+        body = fetch_html(api_url)
+        if not body:
+            return fail(f"could not fetch {api_url}")
+        try:
+            data = _json.loads(body)
+        except _json.JSONDecodeError:
+            return fail(f"{api_url} did not return JSON")
+        tag = data.get("tag_name", "") if isinstance(data, dict) else ""
+        version = tag[1:] if isinstance(tag, str) and tag[:1] == "v" else tag
+        if not isinstance(version, str) or not re.fullmatch(r"[0-9]+(\.[0-9]+)*", version):
+            return fail(f"{api_url} returned no usable stable release tag")
+        filename = _safe_filename(template.replace("{version}", version))
+        if not filename:
+            return fail(f"{api_url} produced an unsafe filename")
+        return filename, f"{base_url.rstrip('/')}/{filename}"
+
     if strategy == "content_disposition":
         requirements = ["base_url", "iso_regex"]
         if not base_url or not iso_regex:

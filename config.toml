@@ -31,6 +31,7 @@ cos = "CachyOS Desktop"
 # Fedora's aarch64 images carry "Fedora" in the volume ID, so without this they
 # are indistinguishable from x86_64 and install/remove cannot target one.
 "fedora.aarch64" = "Fedora ARM"
+"arch.omarchy" = "Omarchy"
 
 [standalone_matches]
 # Text matching targets for standalone distros, flavors, and tools
@@ -385,6 +386,20 @@ iso_regex = 'href="(?:\./)?(Leap-[0-9]+\.[0-9]+-offline-installer-x86_64\.instal
 checksum_url = "{base_url}{version}/offline/{iso_name}.sha512"
 checksum_format = "sha256sums"
 checksum_algo = "sha512"
+
+[distros.Omarchy]
+clean_name = "Omarchy"
+keyword = "omarchy"
+strategy = "github_release"
+# iso.omarchy.org has no index page (it 404s on every path), so there is
+# nothing to scrape. The GitHub releases API gives the latest stable tag, and
+# since 4.5.0 the x86_64 ISO is named omarchy-<version>-x86.iso.
+base_url = "https://iso.omarchy.org/"
+api_url = "https://api.github.com/repos/omacom/omarchy/releases/latest"
+iso_template = "omarchy-{version}-x86.iso"
+checksum_url = "{base_url}{iso_name}.sha256"
+checksum_format = "sha256sums"
+checksum_algo = "sha256"
 
 [distros.EndeavourOS]
 clean_name = "EndeavourOS"
