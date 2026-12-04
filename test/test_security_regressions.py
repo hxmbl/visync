@@ -2833,7 +2833,7 @@ class TestStrm501CachedHashBypass(unittest.TestCase):
 
 
 class TestGithubReleaseStrategy(unittest.TestCase):
-    SETTINGS = {
+    SETTINGS: ClassVar[dict] = {
         "strategy": "github_release",
         "base_url": "https://iso.example.org/",
         "api_url": "https://api.github.com/repos/o/r/releases/latest",

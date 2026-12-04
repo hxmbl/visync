@@ -672,7 +672,9 @@ def process_scraping_strategy(name: str, settings: dict) -> tuple[str, str]:
             return fail(f"{api_url} did not return JSON")
         tag = data.get("tag_name", "") if isinstance(data, dict) else ""
         version = tag[1:] if isinstance(tag, str) and tag[:1] == "v" else tag
-        if not isinstance(version, str) or not re.fullmatch(r"[0-9]+(\.[0-9]+)*", version):
+        if not isinstance(version, str) or not re.fullmatch(
+            r"[0-9]+(\.[0-9]+)*", version
+        ):
             return fail(f"{api_url} returned no usable stable release tag")
         filename = _safe_filename(template.replace("{version}", version))
         if not filename:
